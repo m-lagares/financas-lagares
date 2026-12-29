@@ -144,6 +144,14 @@ dialog #torrada{top:calc(10px + env(safe-area-inset-top));bottom:auto}
 .sub{display:flex;margin-bottom:12px;max-width:520px}.sub button{flex:1;padding:0 6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+a.bt{text-decoration:none}
+progress{width:100%;height:10px;accent-color:var(--marca)}
+.lido{border:1px solid var(--linha);border-radius:var(--r2);padding:8px 14px 14px;margin:0;min-width:0}.lido:not(:has(input:checked)){padding-bottom:8px}
+.lido .check{overflow:hidden}.lido .check b{font-size:1.15rem;white-space:nowrap}.lido .check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem}
+.lcampos{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.lcampos[hidden]{display:none}.lcampos .dois>*{min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sup2);padding:10px;border-radius:var(--r3);max-height:220px;overflow:auto;font-size:.82rem}
+.erros{margin:6px 0 0;padding-left:20px;max-height:200px;overflow:auto;font-size:.92rem}
+
 @media(min-width:900px){
  #nav{inset:0 auto 0 0;width:212px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:22px 14px;border:0;border-right:1px solid var(--linha)}
  #nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:var(--r3);font-size:1rem;justify-content:flex-start}
@@ -156,3 +164,7 @@ dialog #torrada{top:calc(10px + env(safe-area-inset-top));bottom:auto}
  .fichas{flex-wrap:wrap}
 }
 @media(max-width:380px){.topo h1{font-size:1.28rem}.seg button{padding:0 10px}.partes{grid-template-columns:1fr 1fr}}
+
+/* aviso de versão nova */
+#nova{position:fixed;z-index:40;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,calc(100vw - 24px));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border:0;border-radius:var(--r2);background:var(--marca);color:var(--sobre);font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+#nova b{display:block}#nova span{font-size:.88rem}#nova i{font-style:normal;font-weight:700;white-space:nowrap}

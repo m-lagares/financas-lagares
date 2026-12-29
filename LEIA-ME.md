@@ -4,7 +4,7 @@ Projeto pessoal. Use sua conta pessoal do GitHub e do Google, não as da Engegru
 
 ## 1. Publicar no GitHub Pages (cerca de 5 min)
 1. Entre no GitHub como `m-lagares` e crie um repositório **público** chamado `financas-lagares`.
-2. Clique em **Add file > Upload files** e arraste **o conteúdo** da pasta `financas-lagares` (não a pasta em si). O `index.html` precisa ficar na raiz.
+2. Clique em **Add file > Upload files** e arraste **todos os arquivos e pastas** extraídos do zip (não a pasta que os contém). O `index.html` precisa ficar na raiz.
 3. Clique em **Commit changes**.
 4. Vá em **Settings > Pages**, em *Source* escolha **Deploy from a branch**, branch **main**, pasta **/ (root)**, e salve.
 5. Em alguns minutos o app abre em `https://m-lagares.github.io/financas-lagares/`.
@@ -41,14 +41,14 @@ service cloud.firestore {
 O bloco `firebaseConfig` pode ficar público: ele só identifica o projeto. Quem protege os dados são as regras do passo 5, então não pule esse passo.
 
 ## Atualizar o app
-Suba no GitHub **todo o conteúdo** da pasta `financas-lagares`, por cima do que está lá, e clique em **Commit changes**. O `firebase-config.js` deste pacote já tem a sua configuração, pode ir junto. No Firebase não precisa mexer.
+Extraia o zip, abra a pasta, selecione tudo (Ctrl+A) e arraste para a página de envio do GitHub, por cima do que está lá, e clique em **Commit changes**. O `firebase-config.js` deste pacote já tem a sua configuração, pode ir junto. No Firebase não precisa mexer.
 
-Depois disso, computador e celular se atualizam sozinhos ao abrir o app com internet. O número da versão aparece em Ajustes > Geral.
+Depois disso, computador e celular baixam a versão nova ao abrir o app com internet e mostram o aviso **Nova versão disponível**. Um toque atualiza. O número da versão e o botão Verificar atualização ficam em Ajustes > Geral.
 
 Quem mexer no código precisa trocar o número de `VERSAO` em `app.js` e em `sw.js`, com o mesmo valor nos dois. Sem isso, os aparelhos não percebem a mudança.
 
 ## Ler prints e cupons
-Lançar > **Ler print ou cupom**, ou cole um print com Ctrl+V no computador. No Android, com o app instalado, abra o print e toque em Compartilhar > Finanças. Se o app não aparecer na lista, espere um dia ou reinstale.
+Lançar > **Ler print ou cupom** (galeria) ou **Tirar foto** (câmera do celular), ou cole um print com Ctrl+V no computador. No Android, com o app instalado, abra o print e toque em Compartilhar > Finanças. Se o app não aparecer na lista, espere um dia ou reinstale.
 
 A leitura é feita no próprio aparelho: a imagem não é enviada nem guardada. Confira os valores antes de salvar e escolha a categoria.
 

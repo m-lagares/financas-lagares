@@ -3,7 +3,7 @@ const CH='financas-v1';
 const D=(id,nome,icone,grupo,ord)=>({id:'cat-'+id,k:'cat',nome,icone,grupo,ord,meta:0,u:0});
 const PADRAO=[
  D('alimentacao','Alimentação','utensils','despesa',1),D('bugigangas','Bugigangas','toy-brick','despesa',2),
- D('lar','Lar','house','despesa',3),D('mercado','Mercado','shopping-cart','despesa',4),D('pa','P&A','fish','despesa',5),
+ D('lar','Lar','house','despesa',3),D('lazer','Lazer','party-popper','despesa',3.5),D('mercado','Mercado','shopping-cart','despesa',4),D('pa','P&A','fish','despesa',5),
  D('pessoais','Pessoais','user','despesa',6),D('presentes','Presentes','gift','despesa',7),D('taxas','Taxas','landmark','despesa',8),
  D('transporte','Transporte','bus','despesa',9),D('viagem','Viagem','plane','despesa',10),
  D('salario','Salário','banknote','receita',1),D('renda-extra','Renda extra','hand-coins','receita',2),

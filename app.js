@@ -4,6 +4,7 @@ import {colunasAno,linhas,ligarDicas,dica} from './graficos.js';
 import {vestir,cor,MARCAS,CORES} from './tema.js';
 import {nuvem,iniciar,entrar,sair,enviar} from './sync.js';
 
+const VERSAO='4';
 const $=s=>document.querySelector(s),tela=$('#tela'),folha=$('#folha');
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -50,9 +51,11 @@ function barras(mapa,total,o={}){
 function telaInicio(){
   const ano=v.mes.slice(0,4),anual=v.modo==='ano',per=anual?lancs().filter(x=>x.data.startsWith(ano)):doMes(v.mes),s=somar(per);
   const topo=`<div class="topo">${seletorMes()}<div class="seg dir" role="group" aria-label="Período"><button data-act="modo" data-modo="mes" aria-pressed="${!anual}">Mês</button><button data-act="modo" data-modo="ano" aria-pressed="${anual}">Ano</button></div></div>`;
+  const login=nuvem.ativa&&!nuvem.usuario&&nuvem.estado!=='carregando'?`<button class="aviso" data-act="entrar">${ico('cloud')}<span><b>Entrar com Google</b><br><span class="peq v">${nuvem.erro?h(nuvem.erro):'Para ver aqui os mesmos dados do celular e do computador'}</span></span>${ico('chevron-right','dir')}</button>`:'';
   const pend=aReceber(),mAtual=hoje().slice(0,7),falta=fixas().filter(f=>f.ativa&&!situacao(f,mAtual)&&f.dia<=+hoje().slice(8)+5);
-  const avisos=(pend.length?`<button class="aviso" data-act="reembolsos">${ico('clock')}<span><b>${brl(pend.reduce((a,x)=>a+x.cents,0))}</b> a receber de reembolso<br><span class="peq v">${pend.length} ${pend.length>1?'lançamentos':'lançamento'}</span></span>${ico('chevron-right','dir')}</button>`:'')
+  const avisos=login+(pend.length?`<button class="aviso" data-act="reembolsos">${ico('clock')}<span><b>${brl(pend.reduce((a,x)=>a+x.cents,0))}</b> a receber de reembolso<br><span class="peq v">${pend.length} ${pend.length>1?'lançamentos':'lançamento'}</span></span>${ico('chevron-right','dir')}</button>`:'')
    +(falta.length?`<button class="aviso" data-act="aba" data-aba="fixas">${ico('repeat')}<span>${falta.length>1?`${falta.length} contas fixas para lançar`:`${h(falta[0].desc)} para lançar`}<br><span class="peq v">Vencidas ou com vencimento nos próximos 5 dias</span></span>${ico('chevron-right','dir')}</button>`:'');
+  if(!lancs().length&&nuvem.usuario&&nuvem.estado==='sincronizando')return topo+'<div class="bloco vazio"><p class="v">Buscando seus dados...</p></div>';
   if(!lancs().length)return topo+avisos+`<div class="bloco vazio" style="margin-top:12px"><h2>Seu painel aparece aqui</h2><p class="v">Lance a primeira despesa ou receita. Leva uns segundos: valor, descrição e categoria.</p><button class="bt" data-act="novo">${ico('plus')}Lançar</button></div>`;
   const C=cfg(),guard=noCofre(anual?ano:v.mes),tem=guard!==0||lancs().some(x=>x.tipo==='cofre'),soma=C.somaCofre&&tem,saldo=s.saldo+(soma?guard:0);
   const base=Math.max(s.rec,s.desp,1),vari=s.desp-s.fixa,quando=anual?ano:nomeMes(v.mes,false);
@@ -134,7 +137,8 @@ function telaAjustes(){
    ${n.erro?`<p class="ruim">${h(n.erro)}</p>`:''}</section>
    <section class="bloco"><header><h2>Cofrinho</h2></header><p class="v">O que você guarda sai do saldo e fica separado aqui, sem contar como gasto.</p>${chave(c.somaCofre,'Somar o cofrinho ao saldo','data-act="soma-cofre"')}<div class="lin"><span>Já tinha guardado antes: <b class="num">${brl(c.cofreIni)}</b></span><button class="bt s mini" data-act="cofre-ini">Alterar</button></div></section></div>
    <div class="ajuste" style="align-content:start"><section class="bloco" ${matchMedia('(display-mode:standalone)').matches?'hidden':''}><header><h2>Instalar como aplicativo</h2></header>${instalar?`<button class="bt" data-act="instalar">${ico('smartphone')}Instalar</button>`:'<p class="v">No Android: menu do Chrome, "Instalar aplicativo". No iPhone: abra no Safari, toque em Compartilhar e "Adicionar à Tela de Início".</p>'}</section>
-   <section class="bloco"><header><h2>Seus dados</h2></header><p class="v">${lancs().length} lançamentos guardados.</p><div class="bts"><button class="bt s" data-act="backup">${ico('download')}Baixar backup</button><button class="bt s" data-act="restaurar">${ico('upload')}Restaurar backup</button><button class="bt s" data-act="csv">${ico('download')}Planilha (CSV)</button><button class="bt x" data-act="zerar">${ico('trash-2')}Apagar deste aparelho</button></div></section></div>`;
+   <section class="bloco"><header><h2>Importar planilha</h2></header><p class="v">Preencha o modelo no Excel ou no Google Planilhas e envie aqui em .xlsx ou .csv. Você confere tudo antes de gravar.</p><div class="bts"><button class="bt s" data-act="importar">${ico('upload')}Importar</button><a class="bt s" href="./modelo-importacao.xlsx" download>${ico('file-spreadsheet')}Baixar modelo</a></div></section>
+   <section class="bloco"><header><h2>Seus dados</h2></header><p class="v">${lancs().length} lançamentos guardados.</p><div class="bts"><button class="bt s" data-act="backup">${ico('download')}Baixar backup</button><button class="bt s" data-act="restaurar">${ico('upload')}Restaurar backup</button><button class="bt s" data-act="csv">${ico('download')}Planilha (CSV)</button><button class="bt x" data-act="zerar">${ico('trash-2')}Apagar deste aparelho</button></div></section><section class="bloco"><header><h2>Atualização</h2></header><p class="v">Versão ${VERSAO}. Quando sair uma nova, aparece um aviso para atualizar.</p><button class="bt s" data-act="verificar">${ico('download')}Verificar atualização</button></section></div>`;
   const visual=`<div class="ajuste" style="align-content:start"><section class="bloco"><header><h2>Tema</h2></header>${op('Claro ou escuro',seg('tema',[['auto','Do aparelho'],['claro','Claro'],['escuro','Escuro']]))}${op('Cor do aplicativo',cores('marca',MARCAS))}${op('Cantos',seg('canto',[['reto','Retos'],['normal','Suaves'],['redondo','Redondos']]))}${op('Tamanho do texto',seg('texto',[['pequeno','Menor'],['normal','Normal'],['grande','Maior']]))}</section></div>
    <div class="ajuste" style="align-content:start"><section class="bloco"><header><h2>Gráficos</h2></header>${op('Cor das receitas',cores('rec',CORES,c.desp))}${op('Cor das despesas',cores('desp',CORES,c.rec))}${op('Receitas e despesas do ano em',seg('ano',[['colunas','Colunas'],['linhas','Linhas']]))}${legenda()}<div class="graf" id="g-ano"></div></section>
    <section class="bloco"><header><h2>Blocos do painel</h2></header><p class="v peq">Escolha o que aparece no Início e em que ordem.</p>${ord.map((k,i)=>`<div class="lin" style="flex-wrap:nowrap;gap:4px">${chave(!c.oculto.includes(k),NOMES[k],`data-act="bloco" data-v="${k}"`)}<div class="mover"><button data-act="mover" data-v="${k}" data-n="-1" aria-label="Subir ${NOMES[k]}" ${i?'':'disabled'}>${ico('chevron-left')}</button><button data-act="mover" data-v="${k}" data-n="1" aria-label="Descer ${NOMES[k]}" ${i<ord.length-1?'':'disabled'}>${ico('chevron-right')}</button></div></div>`).join('')}</section>
@@ -164,6 +168,7 @@ function pintarLanc(){
   const e=!F.novo,g=F.tipo==='receita'?'receita':'despesa';
   abrirFolha(`<form id="f-lanc" novalidate>${cab(e?'Editar lançamento':F.fid?'Lançar conta fixa':'Novo lançamento')}
   <div class="seg tipos" role="group" aria-label="Tipo">${[['despesa','Despesa'],['receita','Receita'],['reembolso','Reembolso'],['cofre','Cofrinho']].map(([k,n])=>`<button type="button" data-act="f-tipo" data-v="${k}" aria-pressed="${F.tipo===k}">${n}</button>`).join('')}</div>
+  ${F.novo&&!F.fid&&!F.ref&&!F.cents&&!F.desc?`<div class="bts lerb"><button type="button" class="bt s" data-act="ler">${ico('camera')}Ler print ou cupom</button>${matchMedia('(pointer:coarse)').matches?`<button type="button" class="bt s" data-act="foto">Tirar foto</button>`:''}</div>`:''}
   ${F.tipo==='reembolso'?'<p class="peq v">Digite o valor positivo. O app desconta da despesa da categoria escolhida.</p>':''}
   ${F.tipo==='cofre'?`<div class="seg" role="group" aria-label="Movimento">${[[1,'Guardar'],[-1,'Retirar']].map(([k,n])=>`<button type="button" style="flex:1" data-act="f-dir" data-v="${k}" aria-pressed="${F.dir===k}">${n}</button>`).join('')}</div><p class="peq v">No cofrinho: ${brl(noCofre())}. ${F.dir>0?'O valor sai do saldo e fica guardado.':'O valor volta para o saldo.'}</p>`:''}
   ${campoValor(F.cents)}
@@ -236,7 +241,7 @@ function deFixa(f,m){const u=new Date(m.slice(0,4),m.slice(5),0).getDate();retur
 function formNome(k,id){
   const x=id?loja.um(id):{k,nome:'',grupo:'despesa',meta:0,icone:'tag',ord:99};F={...x,novo:!id};
   const usos=id?lancs().filter(l=>l[k]===id).length+fixas().filter(l=>l[k]===id).length:0;
-  const icones='tag utensils shopping-cart house car bus plane heart-pulse graduation-cap shirt dumbbell wrench fish gift user landmark toy-brick smartphone credit-card banknote hand-coins piggy-bank circle-ellipsis'.split(' ');
+  const icones='tag party-popper ticket popcorn gamepad-2 coffee book-open pill baby utensils shopping-cart house car bus plane heart-pulse graduation-cap shirt dumbbell wrench fish gift user landmark toy-brick smartphone credit-card banknote hand-coins piggy-bank circle-ellipsis'.split(' ');
   abrirFolha(`<form id="f-nome" novalidate>${cab(k==='cat'?(id?'Editar categoria':'Nova categoria'):(id?'Editar método':'Novo método'))}
   <label class="campo"><span>Nome</span><input id="nome" autocomplete="off" value="${h(F.nome)}"></label>
   ${k==='cat'?`${id?'':`<div class="seg" role="group" aria-label="Tipo"><button type="button" style="flex:1" data-act="f-grupo" data-v="despesa" aria-pressed="true">Despesa</button><button type="button" style="flex:1" data-act="f-grupo" data-v="receita" aria-pressed="false">Receita</button></div>`}
@@ -255,6 +260,71 @@ function receber(l){
   const novos=l.map(x=>({k:'lanc',id:novoId(),tipo:'reembolso',cents:x.cents,desc:'Reembolso: '+(x.desc||cat(x.cat).nome),cat:x.cat,met:x.met,data:hoje(),nota:'',n:1,pr:false,ref:x.id,fixa:!!x.fixa}));
   loja.salvar([...novos,...l.map(x=>({...x,pr:false}))]);
   torrada('Reembolso registrado',()=>{loja.apagar(novos.map(x=>x.id));loja.salvar(l.map(x=>({...loja.um(x.id),pr:true})));if(folha.open)folhaReembolsos()});folhaReembolsos();
+}
+// ---------- leitura de imagens ----------
+let G=null;
+const escolher=(aceita,varios,camera)=>new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept=aceita;i.multiple=!!varios;if(camera)i.capture='environment';i.onchange=()=>ok([...i.files]);i.oncancel=()=>ok([]);i.click()});
+async function lerImagens(arqs){
+  arqs=arqs.filter(f=>f.type.startsWith('image/'));if(!arqs.length)return;
+  F=null;G={itens:[],textos:[]};const eu=G;
+  abrirFolha(`<div class="corpo">${cab('Lendo a imagem')}<p class="v" id="lp">Preparando o leitor. Na primeira vez ele baixa cerca de 5 MB.</p><progress id="lb" max="1"></progress><p class="peq v">A imagem é lida no próprio aparelho e não é enviada para lugar nenhum.</p></div>`);
+  try{
+    const{lerImagem,pista}=await import('./leitura.js');
+    for(let i=0;i<arqs.length;i++){
+      const r=await lerImagem(arqs[i],(p,prep)=>{if(G!==eu||prep)return;const b=$('#lb'),t=$('#lp');if(b){b.value=(i+p)/arqs.length;t.textContent=arqs.length>1?`Lendo a imagem ${i+1} de ${arqs.length}`:'Lendo o texto'}});
+      if(G!==eu)return;
+      G.textos.push(r.texto);
+      for(const x of r.itens){
+        const g=x.tipo==='receita'?'receita':'despesa',k=slug(x.nota),ant=k&&lancs().filter(l=>(slug(l.nota||'')===k||slug(l.desc)===slug(x.desc))&&l.cat&&cat(l.cat).grupo===g).sort((a,b)=>b.u-a.u)[0];
+        const p=pista(x),mm=mets(),s=slug(x.metodo),M=s&&(mm.find(m=>slug(m.nome)===s)||mm.find(m=>slug(m.nome).split('-').includes(s))||mm.find(m=>slug(m.nome).includes(s)));
+        G.itens.push({...x,desc:ant?.desc||x.desc,cat:ant?.cat||(p&&loja.um(p)?p:''),met:M?.id||'',ok:!lancs().some(l=>l.cents===x.cents&&l.data===x.data&&l.tipo===x.tipo)});
+      }
+    }
+    pintarLeitura();
+  }catch(e){if(G!==eu)return;console.warn(e);abrirFolha(`<div class="corpo">${cab('Não consegui ler')}<p>${navigator.onLine?'O leitor não abriu neste navegador ou a imagem não pôde ser aberta. Tente um print em JPG ou PNG.':'O leitor ainda não foi baixado neste aparelho. Conecte à internet uma vez e tente de novo.'}</p><div class="bts"><button class="bt" data-act="ler">Escolher outra imagem</button><button class="bt s" data-act="novo">Digitar</button></div></div>`)}
+}
+function pintarLeitura(){
+  const n=G.itens.filter(x=>x.ok).length,op=(l,s,v)=>`<option value="">${v}</option>`+l.map(c=>`<option value="${h(c.id)}" ${c.id===s?'selected':''}>${h(c.nome)}</option>`).join('');
+  const bruto=`<details class="peq"><summary>Ver o texto lido</summary><pre>${h(G.textos.join('\n----\n'))}</pre></details>`;
+  if(!G.itens.length)return abrirFolha(`<div class="corpo">${cab('Nenhum valor encontrado')}<p class="v">Não reconheci nenhuma compra ou Pix nesta imagem. Funciona melhor com o print inteiro da notificação aberta, ou com o cupom esticado e bem iluminado.</p>${bruto}<div class="bts"><button class="bt" data-act="ler">Escolher outra imagem</button><button class="bt s" data-act="novo">Digitar</button></div></div>`);
+  const y=folha.scrollTop;
+  abrirFolha(`<form id="f-leit" novalidate>${cab(G.itens.length>1?`Encontrei ${G.itens.length} lançamentos`:'Encontrei 1 lançamento')}<p class="v peq">Confira os valores e complete o que faltar.</p>
+  ${G.itens.map((x,i)=>`<fieldset class="lido" data-i="${i}"><label class="check"><input type="checkbox" data-c="ok" ${x.ok?'checked':''}> <b>${brl(x.cents)}</b> <span class="v">${h(x.nota||'')}</span></label>
+   ${!x.ok&&x.rep!==0?'<p class="peq ruim">Parece já lançado. Marque se quiser lançar mesmo assim.</p>':''}
+   <div class="lcampos" ${x.ok?'':'hidden'}><div class="dois"><label class="campo"><span>Tipo</span><select data-c="tipo">${[['despesa','Despesa'],['receita','Receita'],['reembolso','Reembolso']].map(([k,t])=>`<option value="${k}" ${x.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label><label class="campo"><span>Valor</span><input data-c="cents" data-moeda inputmode="numeric" value="${mascara(x.cents)}"></label></div>
+   <label class="campo"><span>Descrição</span><input data-c="desc" autocomplete="off" value="${h(x.desc)}"></label>
+   <div class="dois"><label class="campo"><span>Categoria</span><select data-c="cat">${op(cats(x.tipo==='receita'?'receita':'despesa'),x.cat,'Escolha')}</select></label><label class="campo"><span>Método</span><select data-c="met">${op(mets(),x.met,'Escolha')}</select></label></div>
+   <label class="campo"><span>Data</span><input type="date" data-c="data" value="${x.data}"></label><p class="ruim peq" data-e hidden></p></div></fieldset>`).join('')}
+  ${bruto}<div class="salvar"><button class="bt" ${n?'':'disabled'}>${n>1?`Salvar ${n} lançamentos`:'Salvar lançamento'}</button><button type="button" class="bt s" data-act="ler">Outra imagem</button></div></form>`);folha.scrollTop=y;
+}
+function salvarLeitura(){
+  let ruim=null;const regs=[];
+  G.itens.forEach((x,i)=>{if(!x.ok)return;const e=folha.querySelector(`[data-i="${i}"] [data-e]`),t=!x.cents?'Digite o valor.':!x.cat?'Escolha a categoria.':!x.met?'Escolha o método.':!x.data?'Escolha a data.':'';
+    e.textContent=t;e.hidden=!t;if(t){ruim??=e;return}
+    regs.push({k:'lanc',id:novoId(),tipo:x.tipo,cents:x.cents,desc:x.desc.trim(),cat:x.cat,met:x.met,data:x.data,nota:x.nota||'',n:1,pr:false})});
+  if(ruim)return ruim.closest('fieldset').scrollIntoView({block:'center'});
+  if(!regs.length||!loja.salvar(regs))return;
+  v.mes=regs[0].data.slice(0,7);G=null;folha.close();desenhar();
+  torrada(regs.length>1?`${regs.length} lançamentos salvos`:`${brl(regs[0].cents)} lançado em ${cat(regs[0].cat).nome}`,()=>loja.apagar(regs.map(r=>r.id)));
+}
+async function recebidas(){
+  if(!('caches'in window))return;const c=await caches.open('financas-recebidas'),ks=await c.keys(),fs=[];
+  for(const k of ks){const r=await c.match(k);fs.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-nome')||'')||'imagem.jpg',{type:r.headers.get('content-type'),lastModified:+r.headers.get('x-data')}));await c.delete(k)}
+  if(fs.length)lerImagens(fs);
+}
+// ---------- importação de planilha ----------
+let IMP=null;
+async function importar(){
+  const[f]=await escolher('.xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(!f)return;
+  try{IMP=await(await import('./importar.js')).lerPlanilha(f)}catch(e){return perguntar('Não consegui importar',e.message||'O arquivo não pôde ser lido.',[])}
+  const R=IMP,s=somar(R.novos),lista=(t,l)=>l.length?`<div><p><b>${t}</b></p><ul class="erros">${l.slice(0,30).map(x=>`<li>${h(x)}</li>`).join('')}${l.length>30?`<li>e mais ${l.length-30}</li>`:''}</ul></div>`:'';
+  const criar=[...R.criar.values()].filter(c=>R.novos.some(x=>x.cat===c.id||x.met===c.id)).map(c=>`${c.k==='cat'?(c.grupo==='receita'?'Categoria de receita':'Categoria de despesa'):'Método'}: ${c.nome}`);
+  F=null;abrirFolha(`<div class="corpo">${cab('Conferir importação')}
+   <p>${R.novos.length?`<b>${R.novos.length}</b> ${R.novos.length>1?'lançamentos prontos':'lançamento pronto'}, de ${R.linhas} ${R.linhas>1?'linhas':'linha'} da planilha.`:'Nenhum lançamento novo para importar.'}</p>
+   ${R.novos.length?`<table><tbody><tr><td>Receitas</td><td>${brl(s.rec)}</td></tr><tr><td>Despesas, já com reembolsos</td><td>${brl(s.desp)}</td></tr>${s.cofre?`<tr><td>Cofrinho</td><td>${brl(s.cofre)}</td></tr>`:''}</tbody></table>`:''}
+   ${lista(`${R.erros.length} ${R.erros.length>1?'linhas ficam':'linha fica'} de fora:`,R.erros)}${lista('Vou criar:',criar)}
+   ${R.repetidos.length?`<label class="check"><input type="checkbox" id="rep"> Importar também ${R.repetidos.length} que ${R.repetidos.length>1?'parecem já lançados':'parece já lançado'}</label>`:''}
+   <div class="salvar"><button class="bt" data-act="importar-ok" ${R.novos.length||R.repetidos.length?'':'disabled'}>Importar</button><button class="bt s" data-act="fechar">Cancelar</button></div></div>`);
 }
 function perguntar(t,p,bts){return new Promise(ok=>{const d=document.createElement('dialog');d.innerHTML=`<div class="corpo"><h2>${h(t)}</h2><p class="v">${h(p)}</p><div class="bts" style="margin:0">${bts.map(([k,n,c])=>`<button class="bt ${c||''}" value="${k}">${h(n)}</button>`).join('')}<button class="bt s" value="">Cancelar</button></div></div>`;
   document.body.append(d);d.onclick=e=>{const b=e.target.closest('button');if(b){d.returnValue=b.value;d.close()}};d.onclose=()=>{d.remove();ok(d.returnValue)};d.showModal()})}
@@ -280,6 +350,14 @@ function pedir(t,campo,ler){return new Promise(ok=>{const d=document.createEleme
   document.body.append(d);let r=null;d.querySelector('form').onsubmit=e=>{e.preventDefault();e.stopPropagation();r=ler(d);d.close()};d.querySelector('.bt.s').onclick=()=>d.close();d.onclose=()=>{d.remove();ok(r)};d.showModal();d.querySelector('input').focus()})}
 const pedirTexto=(t,ph)=>pedir(t,`<label class="campo"><span>Nome</span><input autocomplete="off" maxlength="40" placeholder="${ph}"></label>`,d=>d.querySelector('input').value.trim());
 const ACOES={
+  async foto(){const f=await escolher('image/*',0,1);if(f.length)lerImagens(f)},
+  atualizar(){location.reload()},
+  async verificar(){try{const r=await navigator.serviceWorker?.getRegistration();if(!r)throw 0;await r.update();if(!r.installing&&!r.waiting&&!document.querySelector('#nova'))torrada(`Você já está na versão mais nova (${VERSAO})`);else torrada('Baixando a versão nova')}catch{torrada('Não consegui verificar. Confira a internet e tente de novo.')}},
+  async ler(){const f=await escolher('image/*',1);if(f.length)lerImagens(f)},
+  importar(){importar()},
+  'importar-ok'(){const R=IMP,l=[...R.novos,...($('#rep')?.checked?R.repetidos:[])];if(!l.length)return torrada('Nada para importar');
+    const cr=[...R.criar.values()].filter(c=>l.some(x=>x.cat===c.id||x.met===c.id));if(!loja.salvar([...cr,...l]))return;
+    IMP=null;v.mes=l.map(x=>x.data).filter(d=>d<=hoje()).sort().at(-1)?.slice(0,7)||v.mes;v.aba='lista';folha.close();desenhar();torrada(`${l.length} lançamentos importados`,()=>loja.apagar([...l,...cr].map(x=>x.id)))},
   'nova-cat'(){criarRapido('cat')},'nova-met'(){criarRapido('met')},
   cofre(b){formLanc({tipo:'cofre',dir:+b.dataset.dir})},
   'f-dir'(b){lerLanc();F.dir=+b.dataset.v;pintarLanc()},
@@ -337,7 +415,9 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
   if(e.key==='n'&&!folha.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input')&&v.aba){e.preventDefault();formLanc()}});
 document.addEventListener('input',e=>{
   const t=e.target;
-  if('moeda'in t.dataset){t.value=mascara(Math.min(+t.value.replace(/\D/g,'')||0,99999999999));t.setSelectionRange(99,99)}
+  const li=t.closest('.lido');
+  if(li&&!('moeda'in t.dataset)){if(t.tagName==='INPUT'&&t.dataset.c==='desc')G.itens[li.dataset.i].desc=t.value;return}
+  if('moeda'in t.dataset){t.value=mascara(Math.min(+t.value.replace(/\D/g,'')||0,99999999999));t.setSelectionRange(99,99);if(li)G.itens[li.dataset.i].cents=+t.value.replace(/\D/g,'')}
   else if(t.id==='valor'){const c=Math.min(+t.value.replace(/\D/g,'')||0,99999999999);t.value=mascara(c);t.setSelectionRange(99,99);if($('#f-nome'))F.meta=c;else{F.cents=c;resumoParc();$('#erro').hidden=true}}
   else if(t.id==='desc'&&$('#f-lanc'))sugestoes();
   else if(t.id==='data'){F.data=t.value;resumoParc()}
@@ -348,22 +428,33 @@ let foco=0;const ehValor=e=>e.target.id==='valor'||e.target.dataset?.moeda!=null
 document.addEventListener('focusin',e=>{if(ehValor(e)){foco=Date.now();entra(e.target)}});
 document.addEventListener('click',e=>{if(ehValor(e))Date.now()-foco<600?entra(e.target):fim(e.target)});
 document.addEventListener('keydown',e=>{if(ehValor(e)&&e.target.selectionStart===e.target.selectionEnd)fim(e.target)});
-document.addEventListener('change',e=>{if(e.target.type==='color')mudarCfg({[e.target.dataset.k]:e.target.value})});
+document.addEventListener('change',e=>{const t=e.target,li=t.closest('.lido');
+  if(li){const x=G.itens[li.dataset.i],k=t.dataset.c;if(k==='ok'){x.ok=t.checked;x.rep=0;pintarLeitura()}else if(k==='tipo'){if((x.tipo==='receita')!==(t.value==='receita'))x.cat='';x.tipo=t.value;pintarLeitura()}else if(k!=='cents')x[k]=t.value;return}
+  if(e.target.type==='color')mudarCfg({[e.target.dataset.k]:e.target.value})});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='f-lanc')salvarLanc();
+  if(e.target.id==='f-leit')salvarLeitura();
   if(e.target.id==='f-fixa'){lerFixa();if(!F.desc)return erro('Dê um nome para a conta.','#desc');if(!(F.dia>=1&&F.dia<=31))return erro('O dia vai de 1 a 31.','#dia');if(!F.cat)return erro('Escolha uma categoria.','#fc button');if(!F.met)return erro('Escolha o método.','#fm button');
     const{novo,...x}=F;if(novo)x.id=novoId();loja.salvar(x);folha.close();desenhar();torrada('Conta fixa salva')}
   if(e.target.id==='f-nome'){F.nome=$('#nome').value.trim();if(!F.nome)return erro('Dê um nome.','#nome');
     if(loja.tudo(F.k).some(x=>x.id!==F.id&&slug(x.nome)===slug(F.nome)))return erro('Já existe um item com esse nome.','#nome');
     const{novo,...x}=F;if(novo)x.id=x.k+'-'+novoId();loja.salvar(x);folha.close();desenhar();torrada('Salvo')}
 });
-folha.addEventListener('close',()=>{if(folha.open)return;document.body.append(TOR);folha.innerHTML='';F=null});
+folha.addEventListener('close',()=>{if(folha.open)return;document.body.append(TOR);folha.innerHTML='';F=G=null});
 loja.ouvir(()=>{if(v.aba==='lista'&&document.activeElement?.id==='busca')$('#res').innerHTML=resultados();else desenhar()});
-addEventListener('nuvem',()=>{if(v.aba==='ajustes')desenhar()});
+let nv='';addEventListener('nuvem',()=>{const k=nuvem.estado+!!nuvem.usuario+nuvem.erro;if(k===nv)return;nv=k;if(v.aba==='ajustes'||v.aba==='inicio')desenhar()});
 addEventListener('aviso',e=>torrada(e.detail));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if(v.aba==='ajustes')desenhar()});
 let lg=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lg){lg=innerWidth;if(!folha.open&&(v.aba==='inicio'||v.sub==='visual'))graficos()}});
 desenhar();iniciar();navigator.storage?.persist?.();
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(new URLSearchParams(location.search).has('novo')){history.replaceState(null,'','./');formLanc()}
+// colar um print com Ctrl+V
+addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();lerImagens(f)}});
+// versão nova: baixa sozinha em segundo plano e avisa; o toque recarrega o app já atualizado
+const avisarNova=()=>{if(document.querySelector('#nova'))return;const b=document.createElement('button');b.id='nova';b.dataset.act='atualizar';b.setAttribute('role','status');b.innerHTML='<span><b>Nova versão disponível</b>Seus lançamentos continuam salvos.</span><i>Atualizar</i>';document.body.append(b)};
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+  let tinha=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinha){tinha=true;return}avisarNova()});
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{const ver=()=>{if(!document.hidden)r.update().catch(()=>{})};document.addEventListener('visibilitychange',ver);setInterval(ver,18e5)}).catch(()=>{});
+}
+{const q=new URLSearchParams(location.search);if(q.size)history.replaceState(null,'','./');if(q.has('novo'))formLanc();if(q.has('imagem')){formLanc()}recebidas().catch(()=>{})}
